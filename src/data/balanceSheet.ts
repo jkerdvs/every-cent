@@ -29,19 +29,6 @@ export type BalanceAccount = {
   color?: string
 }
 
-export type DisplayBalanceAccount = BalanceAccount & {
-  adjustmentCents: number
-  balanceCents: number
-  displayBalance: string
-}
-
-export type BalanceSection = {
-  title: BalanceCategory
-  accounts: DisplayBalanceAccount[]
-  netCents: number
-  displayNet: string
-}
-
 type LegacyBalanceAccount = Partial<BalanceAccount> & {
   balanceCents?: number
 }
@@ -59,10 +46,6 @@ export const starterBalanceCategories: BalanceCategoryConfig[] = [
   { id: 'account-type-growth', name: 'Growth', order: 3 },
   { id: 'account-type-credit', name: 'Credit', order: 4 },
 ]
-
-export const balanceCategories = starterBalanceCategories.map(
-  (category) => category.name,
-)
 
 export const starterBalanceAccounts: BalanceAccount[] = []
 
@@ -111,32 +94,8 @@ export function formatBalanceMoney(cents: number) {
   }).format(cents / 100)
 }
 
-export function formatBaseBalanceInput(cents: number) {
-  return (cents / 100).toFixed(2)
-}
-
-export function parseMoneyInputToCents(value: string) {
-  const numericValue = Number(value)
-
-  if (!Number.isFinite(numericValue)) return 0
-
-  return Math.round(numericValue * 100)
-}
-
 export function formatAccountBalance(cents: number) {
   return formatBalanceMoney(cents)
-}
-
-export function createBalanceCategory(name: string, order: number) {
-  const cleanName = name.trim()
-
-  return {
-    id: `account-type-${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2)}`,
-    name: cleanName,
-    order,
-  }
 }
 
 export function loadBalanceCategories() {
@@ -170,13 +129,6 @@ export function loadBalanceCategories() {
   } catch {
     return starterBalanceCategories
   }
-}
-
-export function saveBalanceCategories(categories: BalanceCategoryConfig[]) {
-  localStorage.setItem(
-    BALANCE_CATEGORIES_STORAGE_KEY,
-    JSON.stringify(categories),
-  )
 }
 
 export function loadBalanceAccounts() {
@@ -221,10 +173,6 @@ export function loadBalanceAccounts() {
   }
 }
 
-export function saveBalanceAccounts(accounts: BalanceAccount[]) {
-  localStorage.setItem(BALANCE_SHEET_STORAGE_KEY, JSON.stringify(accounts))
-}
-
 function loadBalanceResetAdjustments() {
   const savedAdjustments = localStorage.getItem(
     BALANCE_RESET_ADJUSTMENTS_STORAGE_KEY,
@@ -260,38 +208,6 @@ function loadBalanceResetAdjustments() {
   } catch {
     return new Map<string, number>()
   }
-}
-
-function saveBalanceResetAdjustments(adjustments: Map<string, number>) {
-  localStorage.setItem(
-    BALANCE_RESET_ADJUSTMENTS_STORAGE_KEY,
-    JSON.stringify(
-      [...adjustments.entries()].map(([accountId, adjustmentCents]) => ({
-        accountId,
-        adjustmentCents,
-      })),
-    ),
-  )
-}
-
-export function getTransactionAccounts(accounts: BalanceAccount[]) {
-  return accounts.filter((account) => account.accountScope === 'transaction')
-}
-
-export function getInvestmentAccounts(accounts: BalanceAccount[]) {
-  return accounts.filter((account) => account.accountScope === 'investment')
-}
-
-export function getCreditAccounts(accounts: BalanceAccount[]) {
-  return getTransactionAccounts(accounts).filter(
-    (account) => account.category === 'Credit',
-  )
-}
-
-export function getCashTransactionAccounts(accounts: BalanceAccount[]) {
-  return getTransactionAccounts(accounts).filter(
-    (account) => account.category !== 'Credit',
-  )
 }
 
 export function getTransactionAccountEffect(transaction: CurrentMonthEntry) {
@@ -414,33 +330,4 @@ export function getBalanceSections(
       displayNet: formatAccountBalance(netCents),
     }
   })
-}
-
-export function resetLiveBalanceSheet(
-  accounts: BalanceAccount[],
-  transactions: CurrentMonthEntry[],
-) {
-  const currentBalances = new Map<string, number>()
-
-  getBalanceSections(accounts, transactions).forEach((section) => {
-    section.accounts.forEach((account) => {
-      currentBalances.set(account.id, account.balanceCents)
-    })
-  })
-
-  const resetAdjustments = loadBalanceResetAdjustments()
-  const nextAdjustments = new Map<string, number>()
-
-  accounts.forEach((account) => {
-    const currentBalanceCents = currentBalances.get(account.id) ?? 0
-    const currentResetAdjustmentCents =
-      resetAdjustments.get(account.id) ?? 0
-
-    nextAdjustments.set(
-      account.id,
-      currentResetAdjustmentCents - currentBalanceCents,
-    )
-  })
-
-  saveBalanceResetAdjustments(nextAdjustments)
 }

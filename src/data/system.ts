@@ -32,18 +32,6 @@ export function formatSystemMoney(cents: number) {
   }).format(cents / 100)
 }
 
-export function formatSystemMoneyInput(cents: number) {
-  return (cents / 100).toFixed(2)
-}
-
-export function parseSystemMoneyInputToCents(value: string) {
-  const numericValue = Number(value)
-
-  if (!Number.isFinite(numericValue)) return 0
-
-  return Math.round(numericValue * 100)
-}
-
 export function loadOptionTrades() {
   const savedTrades = localStorage.getItem(OPTIONS_TRADES_STORAGE_KEY)
 
@@ -168,10 +156,6 @@ export function loadOptionTrades() {
   } catch {
     return []
   }
-}
-
-export function saveOptionTrades(trades: OptionTrade[]) {
-  localStorage.setItem(OPTIONS_TRADES_STORAGE_KEY, JSON.stringify(trades))
 }
 
 export function getOptionsCashAdjustmentForAccount(accountId: string) {

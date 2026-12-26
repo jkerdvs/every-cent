@@ -1,84 +1,83 @@
 import { useEffect, useState } from 'react'
 import BalanceSheetPage from './pages/BalanceSheetPage'
-import CurrentMonthPage from './pages/CurrentMonthPage'
-import OwnershipPage from './pages/OwnershipPage'
-import StoragePage from './pages/StoragePage'
 import SystemPage from './pages/SystemPage'
-import SummaryPage from './pages/TotalsPage'
+import SavingsRatePage from './pages/SavingsRatePage'
+import './pages/SystemPage.css'
 
-const routes = [
-  { path: '/', label: 'September 2026' },
-  { path: '/ownership', label: 'Ownership' },
-  { path: '/system', label: 'System' },
-  { path: '/summary', label: 'Summary' },
-  { path: '/storage', label: 'Storage' },
+const pages = [
+  { label: 'Capital retention', path: '/', Page: SystemPage },
+  { label: 'Savings rate', path: '/savings-rate', Page: SavingsRatePage },
 ]
 
-function getCurrentPath() {
-  if (window.location.pathname === '/balance-sheet') return '/balance-sheet'
-  if (window.location.pathname === '/ownership') return '/ownership'
-  if (window.location.pathname === '/storage') return '/storage'
-  if (window.location.pathname === '/system') return '/system'
-  if (window.location.pathname === '/summary') return '/summary'
-  if (window.location.pathname === '/totals') return '/summary'
-
-  return '/'
+function currentIndex() {
+  const path = window.location.pathname.replace(/\/$/, '') || '/'
+  return Math.max(0, pages.findIndex(page => page.path === path))
 }
 
 function App() {
-  const [currentPath, setCurrentPath] = useState(getCurrentPath)
-
+  const [index, setIndex] = useState(currentIndex)
   useEffect(() => {
-    function handlePopState() {
-      setCurrentPath(getCurrentPath())
-    }
-
-    window.addEventListener('popstate', handlePopState)
-
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-    }
+    const restore = () => setIndex(currentIndex())
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
   }, [])
 
-  function navigate(path: string) {
-    if (path === currentPath) return
+  if (window.location.pathname === '/balance-sheet') {
+    return (
+      <div className="app-shell">
+        <BalanceSheetPage />
+        <nav className="sheet-tabs" aria-label="Workbook pages">
+          <a href="/">System</a>
+        </nav>
+      </div>
+    )
+  }
 
-    window.history.pushState(null, '', path)
-    setCurrentPath(path)
+  const { label, Page } = pages[index]
+  function navigate(next: number) {
+    window.history.pushState(null, '', pages[next].path)
+    setIndex(next)
   }
 
   return (
     <div className="app-shell">
-      {currentPath === '/balance-sheet' ? (
-        <BalanceSheetPage />
-      ) : currentPath === '/ownership' ? (
-        <OwnershipPage />
-      ) : currentPath === '/storage' ? (
-        <StoragePage />
-      ) : currentPath === '/system' ? (
-        <SystemPage />
-      ) : currentPath === '/summary' ? (
-        <SummaryPage />
-      ) : (
-        <CurrentMonthPage />
-      )}
-
-      <nav className="sheet-tabs" aria-label="Workbook pages">
-        {routes.map((route) => (
-          <a
-            aria-current={currentPath === route.path ? 'page' : undefined}
-            className={currentPath === route.path ? 'active' : ''}
-            href={route.path}
-            key={route.path}
-            onClick={(event) => {
-              event.preventDefault()
-              navigate(route.path)
-            }}
-          >
-            {route.label}
-          </a>
-        ))}
-      </nav>
+      <main className="retention-page">
+        <header className="retention-header">
+          <div>
+            <div>
+              <div className="retention-brand">
+                <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+                  <rect width="30" height="30" rx="9" fill="var(--turquoise)" />
+                  <g transform="rotate(-45 15 15)" fill="none" strokeWidth="2.4">
+                    <rect x="3" y="10.5" width="15" height="9" rx="4.5" stroke="var(--mint)" />
+                    <rect x="12" y="10.5" width="15" height="9" rx="4.5" stroke="white" />
+                  </g>
+                </svg>
+                <span>every cent<span>.</span></span>
+              </div>
+              <nav className="kpi-nav" aria-label="Financial indicators">
+                {[-1, 1].map(direction => {
+                  const next = index + direction
+                  const target = pages[next]
+                  const action = direction < 0 ? 'Previous' : 'Next'
+                  return (
+                    <button key={direction} type="button" disabled={!target}
+                      aria-label={target ? `${action} page, ${target.label}` : `${action} page`}
+                      onClick={() => navigate(next)}>
+                      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d={direction < 0 ? 'M12 5l-5 5 5 5' : 'M8 5l5 5-5 5'}
+                          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  )
+                })}
+              </nav>
+            </div>
+            <h1 aria-live="polite">{label}</h1>
+          </div>
+        </header>
+        <Page />
+      </main>
     </div>
   )
 }

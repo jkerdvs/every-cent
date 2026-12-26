@@ -1,0 +1,4 @@
+
+.retention-summary strong.negative-rate,
+.retention-latest.negative-rate strong { color: var(--rose); }
+.retention-latest.negative-rate { background: var(--soft-pink); }
