@@ -4,6 +4,7 @@ export type SavingsWeek = {
   week: string
   incomeCents: number
   savedCents: number
+  notes?: string
 }
 
 const storageKey = 'every-cent-savings-rate'

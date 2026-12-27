@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import BalanceSheetPage from './pages/BalanceSheetPage'
 import SystemPage from './pages/SystemPage'
 import SavingsRatePage from './pages/SavingsRatePage'
+import CostOfLivingPage from './pages/CostOfLivingPage'
 import './pages/SystemPage.css'
 
 const pages = [
   { label: 'Capital retention', path: '/', Page: SystemPage },
   { label: 'Savings rate', path: '/savings-rate', Page: SavingsRatePage },
+  { label: 'Cost of living', path: '/cost-of-living', Page: CostOfLivingPage },
 ]
 
 function currentIndex() {

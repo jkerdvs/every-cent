@@ -1,0 +1,112 @@
+.retention-summary.cost-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 24%);
+}
+.cost-summary .retention-latest { min-width: 0; padding: clamp(14px, 2vw, 22px); }
+.cost-summary .retention-latest:last-child { background: var(--mint); }
+.cost-summary .retention-latest strong { font-size: clamp(22px, 2.8vw, 32px); }
+.retention-page .cost-allocation { margin-top: 32px; }
+.cost-allocation figcaption { font-weight: 600; }
+.cost-bar {
+  display: flex;
+  height: 16px;
+  margin: 14px 0 18px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--border);
+}
+.cost-allocation ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px 5%;
+  font-size: 14px;
+}
+.cost-allocation li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto 4.6em;
+  gap: 9px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.cost-dot { height: 10px; border-radius: 50%; }
+.cost-allocation li span:last-child { color: var(--text-secondary); text-align: right; }
+.cost-history .retention-heading { gap: 10px; }
+.cost-history .retention-heading button { white-space: nowrap; }
+.cost-history select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  color: inherit;
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 400;
+}
+.cost-history .delete-expense[type=button] { margin-left: auto; color: var(--rose); }
+.cost-table td:first-child { max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
+.cost-table .retention-edit { text-align: left; max-width: 100%; overflow-wrap: anywhere; }
+.cost-table small { display: block; margin-top: 4px; color: var(--text-secondary); font-weight: 400; }
+
+@media (max-width: 900px) {
+  .retention-summary.cost-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cost-summary > :first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 820px) {
+  .cost-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cost-table td:first-child { grid-column: 1; }
+  .cost-table td:last-child { grid-area: 1 / 2; font-weight: 600; }
+  .cost-table td:nth-child(2) { text-align: left; }
+  .cost-table td.retention-empty:only-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  .cost-summary .retention-latest { padding: 14px 10px; }
+  .cost-summary .retention-latest strong { font-size: clamp(17px, 5vw, 26px); }
+  .retention-page .cost-allocation { margin-top: 24px; }
+  .cost-allocation ul { font-size: 13px; }
+}
+
+.retention-page .cost-history:has(.expense-group [role=listbox]) { overflow: visible; }
+.cost-history .retention-form > .expense-group { position: relative; grid-column: auto; }
+.expense-group ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  z-index: 2;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgb(32 46 48 / 10%);
+}
+.expense-group li {
+  padding: 9px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.expense-group li:hover,
+.expense-group li[aria-selected=true] { background: var(--mint); }
+.expense-group[data-has-groups=true] input { padding-right: 28px; }
+.expense-group[data-has-groups=true]::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 19px;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+  pointer-events: none;
+}

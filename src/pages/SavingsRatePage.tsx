@@ -7,7 +7,7 @@ import type { SavingsWeek } from '../data/savingsRate'
 import { formatSystemMoney } from '../data/system'
 import './SavingsRatePage.css'
 
-const emptyForm = { week: '', income: '', saved: '', noIncome: false }
+const emptyForm = { week: '', income: '', saved: '', noIncome: false, notes: '' }
 
 export default function SavingsRatePage() {
   const [entries, setEntries] = useState(loadSavingsWeeks)
@@ -24,6 +24,7 @@ export default function SavingsRatePage() {
       income: (entry.incomeCents / 100).toFixed(2),
       saved: (entry.savedCents / 100).toFixed(2),
       noIncome: entry.incomeCents === 0,
+      notes: entry.notes ?? '',
     } : emptyForm)
     setError('')
     setIsOpen(true)
@@ -52,7 +53,8 @@ export default function SavingsRatePage() {
       setError('This week already has an entry. Edit its existing row instead.')
       return
     }
-    persist([...entries.filter(entry => entry.week !== editingWeek), { week, incomeCents, savedCents }])
+    const record = { week, incomeCents, savedCents, notes: form.notes || undefined }
+    persist([...entries.filter(entry => entry.week !== editingWeek), record])
   }
 
   function deleteWeek() {
@@ -94,11 +96,11 @@ export default function SavingsRatePage() {
               <input required type="number" step="0.01" value={form.saved}
                 onChange={event => setForm({ ...form, saved: event.target.value })} />
             </label>
-            <p className="retention-help">
-              Select any date in the Monday–Sunday week. Include take-home income received by deposit or in cash.
-              Count new savings and investments once. Subtract withdrawals for spending and enter a negative amount
-              if withdrawals exceed contributions. Exclude transfers between savings or investments and market gains.
-            </p>
+            <details className="savings-notes" key={editingWeek}>
+              <summary>Notes</summary>
+              <textarea aria-label="Notes" rows={5} value={form.notes}
+                onChange={event => setForm({ ...form, notes: event.target.value })} />
+            </details>
             {error && <p className="retention-error" role="alert">{error}</p>}
             <div className="retention-form-actions">
               <button type="submit">Save Week</button>

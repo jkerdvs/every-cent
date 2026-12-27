@@ -2,3 +2,38 @@
 .retention-summary strong.negative-rate,
 .retention-latest.negative-rate strong { color: var(--rose); }
 .retention-latest.negative-rate { background: var(--soft-pink); }
+
+.savings-notes summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.savings-notes summary::-webkit-details-marker { display: none; }
+.savings-notes summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+.savings-notes[open] summary::before { transform: rotate(45deg); }
+
+.savings-notes textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
